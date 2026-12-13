@@ -155,13 +155,9 @@ th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); white-space
 @media (max-width: 960px) {
   .course-grid { grid-template-columns: 1fr; }
   aside { position: static; }
-  .nav-link { display: none; }
-  .nav-left { gap: 12px; }
 }
 @media (max-width: 560px) {
   .container { width: calc(100% - 32px); }
-  .nav-in { height: 64px; }
-  .logo { font-size: 22px; }
   .btn { padding: 8px 14px; }
   .hero { padding: 56px 0 48px; }
   .lead { font-size: 16px; }
@@ -309,3 +305,27 @@ select { appearance: none; -webkit-appearance: none; padding-right: 36px; cursor
 .modal-h .icon-btn { width: 34px; height: 34px; }
 
 .gold { color: #f5b301; }
+
+/* ---------- Logo va navbar (telefon uçun moslangan) ---------- */
+.nav { padding-top: env(safe-area-inset-top, 0px); }
+.nav-in { display: flex; align-items: center; justify-content: flex-start; gap: 28px; height: 76px; }
+.logo { background: none; color: inherit; -webkit-background-clip: border-box; background-clip: border-box; display: flex; align-items: center; font-size: 0; }
+.logo-img { height: 30px; width: auto; display: block; }
+.logo-for-light { display: none; }
+[data-theme='light'] .logo-for-dark { display: none; }
+[data-theme='light'] .logo-for-light { display: block; }
+.nav-links { display: flex; align-items: center; gap: 24px; }
+.nav-right { margin-left: auto; }
+.install span { display: inline; }
+.footer { padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 960px) {
+  .nav-in { height: auto; flex-wrap: wrap; gap: 8px 12px; padding: 10px 0; }
+  .nav-links { order: 3; flex-basis: 100%; overflow-x: auto; gap: 22px; padding: 4px 0 2px; scrollbar-width: none; }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-link { display: inline-block; white-space: nowrap; }
+}
+@media (max-width: 560px) {
+  .logo-img { height: 24px; }
+  .chip-t, .install span { display: none; }
+  .nav-right { gap: 8px; }
+}
