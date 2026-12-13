@@ -21,10 +21,12 @@ function Gate({ children, student }) {
 }
 
 export default function App() {
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+    // Navbardagi «Kurslar» bosilganda kurslar bölimiga, aks holda sahifa tepasiga
+    if (state?.scroll) setTimeout(() => document.getElementById(state.scroll)?.scrollIntoView({ behavior: 'smooth' }), 60)
+    else window.scrollTo(0, 0)
+  }, [pathname, state])
 
   return (
     <>
