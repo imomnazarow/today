@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
+import { fmtDur } from '../data.js'
 import { ROLE_LABEL } from '../data.js'
 import { useApp } from '../store.jsx'
 import { Avatar, Stars } from '../components/ui.jsx'
+import { Icon } from '../components/Icon.jsx'
 
 function readAvatar(file, cb) {
   const fr = new FileReader()
@@ -21,7 +23,7 @@ function readAvatar(file, cb) {
 }
 
 export default function Profile() {
-  const { me, user, role, isTeacher, isManager, staffer, updateProfile, changePassword, userScore, leaderboard, myOrders, courses, teacherRating, theme, setTheme } = useApp()
+  const { me, user, role, isTeacher, isManager, staffer, updateProfile, changePassword, userScore, usageSeconds, streakOf, leaderboard, myOrders, courses, teacherRating, theme, setTheme } = useApp()
   const [f, setF] = useState(() => ({ firstName: me?.firstName || '', lastName: me?.lastName || '', age: me?.age || '', bio: me?.bio || '', experience: me?.experience || '' }))
   const [msg, setMsg] = useState('')
   const [pw, setPw] = useState({ old: '', next: '' })
@@ -32,7 +34,7 @@ export default function Profile() {
   const save = (e) => {
     e.preventDefault()
     if (!f.firstName.trim() || !f.lastName.trim()) return setMsg('Ism va familiya bölişi kerak')
-    if (user && (Number(f.age) < 7 || Number(f.age) > 99)) return setMsg("Yoşni to'ğri kiriting")
+    if (user && (Number(f.age) < 7 || Number(f.age) > 99)) return setMsg("Yoşni töğri kiriting")
     updateProfile({ firstName: f.firstName.trim(), lastName: f.lastName.trim(), bio: f.bio.slice(0, 300), ...(user ? { age: Number(f.age) } : isTeacher ? { experience: f.experience } : {}) })
     setMsg('Saqlandi ✓')
   }
@@ -61,13 +63,16 @@ export default function Profile() {
           <span className="tag">{ROLE_LABEL[role]}</span>
           <small className="muted">{isManager || isTeacher ? `ID: ${me.id} • login: ${me.login}` : `ID: ${me.id} • ${me.contact}`}</small>
           <label className="btn ghost file-btn">Rasm yuklaş<input type="file" accept="image/*" hidden onChange={pick} /></label>
-          {me.avatar && <button className="link-btn" onClick={() => updateProfile({ avatar: '' })}>Rasmni ö'çiriş</button>}
+          {me.avatar && <button className="link-btn" onClick={() => updateProfile({ avatar: '' })}>Rasmni öçiriş</button>}
           {user && (
+            <>
             <div className="p-stats">
               <div><b>{userScore(user.id)}</b><small>Jami ball</small></div>
-              <div><b>{rank ? `#${rank}` : '—'}</b><small>Reytingda</small></div>
-              <div><b>{myOrders.filter((o) => o.expiresAt > Date.now()).length}</b><small>Faol kurs</small></div>
+              <Link to="/panel/reyting#men" className="stat-link" title="Reytingdagi örnimni körış"><b>{rank ? `#${rank}` : '—'}</b><small>Reytingda</small></Link>
+              <Link to="/panel" className="stat-link"><b className="fl"><Icon name="flame" size={16} className="gold" />{streakOf(user.id).current}</b><small>Kun seriya</small></Link>
             </div>
+            <small className="muted">Bugun platformada: {fmtDur(usageSeconds(user.id, 'today'))}</small>
+            </>
           )}
           {tr && tr.n > 0 && <Stars value={tr.avg} n={tr.n} />}
         </div>
@@ -82,14 +87,16 @@ export default function Profile() {
             {user && <label>Yoş<input type="number" value={f.age} onChange={set('age')} /></label>}
             {isTeacher && <label>Tajriba<input value={f.experience} onChange={set('experience')} placeholder="Masalan: 5 yil" /></label>}
             <label>Bio (özim haqimda)<textarea rows={4} maxLength={300} value={f.bio} onChange={set('bio')} placeholder="Özingiz haqingizda qisqaça yozing" /></label>
-            <small className="muted">{f.bio.length}/300</small>
+            <div className="form-actions">
+              <span className="muted counter">{f.bio.length}/300</span>
+              <button className="btn solid sm" type="submit">Saqlaş</button>
+            </div>
             {msg && <div className={msg.includes('✓') ? 'ok-text' : 'error'}>{msg}</div>}
-            <button className="btn solid" type="submit">Saqlaş</button>
           </form>
 
           <div className="card" style={{ marginTop: 20 }}>
             <h3>Sozlamalar</h3>
-            <label>Ko'rinişi
+            <label>Körinişi
               <select value={theme} onChange={(e) => setTheme(e.target.value)}><option value="dark">Qora rejim</option><option value="light">Oq rejim</option></select>
             </label>
           </div>

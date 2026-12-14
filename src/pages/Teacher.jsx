@@ -4,6 +4,7 @@ import { fmtDateTime, fullName } from '../data.js'
 import { useApp } from '../store.jsx'
 import { Modal, Avatar, PersonLink, Rank } from '../components/ui.jsx'
 import { Icon } from '../components/Icon.jsx'
+import FileList from '../components/FileList.jsx'
 
 const isUrl = (s) => /^https?:\/\//i.test(s)
 
@@ -20,6 +21,7 @@ function GradeModal({ s, onClose }) {
       <p><b>{fullName(st)}</b> — {courseById(s.courseId)?.title}</p>
       <p className="muted">Vazifa: {t?.title} (maks. {t?.maxScore} ball)</p>
       <div className="card inner"><p className="pre">{s.text || '—'}</p>
+        <FileList files={s.files} />
         {s.link && (isUrl(s.link) ? <a className="acc" href={s.link} target="_blank" rel="noopener noreferrer">{s.link}</a> : <span>{s.link}</span>)}</div>
       <label>Ball (0–{t?.maxScore})<input type="number" min="0" max={t?.maxScore} value={score} onChange={(e) => setScore(e.target.value)} /></label>
       <label>Izoh<textarea rows={3} value={comment} onChange={(e) => setComment(e.target.value)} /></label>
@@ -130,7 +132,7 @@ export default function Teacher() {
           <tbody>{myTasks.map((t) => (
             <tr key={t.id}><td>{t.title}</td><td className="wrap">{courseById(t.courseId)?.title}</td><td>{t.maxScore}</td><td>{subs.filter((s) => s.taskId === t.id).length}</td>
               <td className="acts"><button className="btn ghost sm" onClick={() => setTaskM(t)}>Tahrirlaş</button>
-                <button className="btn ghost sm danger" onClick={() => confirm("Vazifa va uning javoblari ö'çiriladi. Davom etasizmi?") && deleteTask(t.id)}>Ö'çiriş</button></td></tr>))}</tbody></table>
+                <button className="btn ghost sm danger" onClick={() => confirm("Vazifa va uning javoblari öçiriladi. Davom etasizmi?") && deleteTask(t.id)}>Öçiriş</button></td></tr>))}</tbody></table>
           {!myTasks.length && <div className="empty">Hali vazifa yöq.</div>}</div></div>
       )}
       {grade && <GradeModal s={subs.find((x) => x.id === grade.id) || grade} onClose={() => setGrade(null)} />}

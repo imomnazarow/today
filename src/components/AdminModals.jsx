@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CATEGORIES, LEVELS } from '../data.js'
+import { CATEGORIES, LEVELS, isActive } from '../data.js'
 import { useApp } from '../store.jsx'
 import { Modal } from './ui.jsx'
 
@@ -7,7 +7,7 @@ const lines = (s) => s.split('\n').map((x) => x.trim()).filter(Boolean)
 
 export function CourseModal({ course, onClose }) {
   const { saveCourse, staff } = useApp()
-  const teachers = staff.filter((s) => s.role === 'teacher')
+  const teachers = staff.filter((s) => s.role === 'teacher' && isActive(s))
   const [f, setF] = useState(() => course ? {
     ...course, learn: (course.learn || []).join('\n'), requirements: (course.requirements || []).join('\n'), audience: (course.audience || []).join('\n'),
     lessonsText: course.lessons.map((l) => `${l.title} | ${l.duration} | ${l.video}`).join('\n'),

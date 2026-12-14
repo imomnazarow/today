@@ -24,7 +24,7 @@ function Bars({ rows }) {
 
 export default function Admin() {
   const A = useApp()
-  const { isManager, isOwner, staffer, users, orders, courses, staff, promos, tasks, subs, reviews, pReviews, logs } = A
+  const { isManager, isOwner, staffer, users, orders, courses, staff, promos, tasks, subs, reviews, pReviews, logs, pendingApps } = A
   const [tab, setTab] = useState('umumiy')
   const [q, setQ] = useState('')
   const [actor, setActor] = useState('')
@@ -39,7 +39,7 @@ export default function Admin() {
   const buyers = new Set(orders.map((o) => o.userId)).size
   const pr = A.platformRating()
   const pending = subs.filter((s) => s.score == null).length
-  const cname = (id) => courses.find((c) => c.id === id)?.title || '(ö\'çirilgan kurs)'
+  const cname = (id) => courses.find((c) => c.id === id)?.title || '(öçirilgan kurs)'
   const uname = (id) => fullName(users.find((u) => u.id === id))
   const sname = (id) => { const s = staff.find((x) => x.id === id); return s ? fullName(s) : id }
 
@@ -61,7 +61,7 @@ export default function Admin() {
   const logRows = [...logs].reverse().filter((l) => (!actor || l.actorId === actor) && `${l.action} ${l.details} ${l.actorName}`.toLowerCase().includes(q.toLowerCase())).slice(0, 300)
 
   const TABS = [['umumiy', 'Umumiy'], ['users', 'Foydalanuvçilar'], ['courses', 'Kurslar'], ['promos', 'Promokodlar'], ['sales', 'Sotuvlar'],
-    ['staff', isOwner ? 'Hodimlar' : 'Öqituvçilar'], ...(isOwner ? [['logs', 'Faoliyat jurnali']] : [])]
+    ['staff', isOwner ? 'Hodimlar' : 'Öqituvçilar'], ['apps', `Arizalar${pendingApps.length ? ` (${pendingApps.length})` : ''}`], ...(isOwner ? [['logs', 'Faoliyat jurnali']] : [])]
   const del = (r) => { if (!r.ok) alert(r.error) }
 
   return (
@@ -75,7 +75,7 @@ export default function Admin() {
           <Link to="/ustoz" className="btn ghost">Vazifalar{pending ? ` (${pending})` : ''}</Link>
           <button className="btn solid" onClick={() => { statsReport(d, staffer); A.log('Statistika hisobotini yükladi') }}><Icon name="download" size={16} /> Hisobot (CSV)</button>
           {isOwner && <button className="btn ghost" onClick={A.seedDemo}>Demo ma'lumot</button>}
-          {isOwner && <button className="btn ghost danger" onClick={() => confirm("Barça foydalanuvçi, sotuv va baholar ö'çiriladi. Davom etasizmi?") && A.clearData()}>Tozalaş</button>}
+          {isOwner && <button className="btn ghost danger" onClick={() => confirm("Barça foydalanuvçi, sotuv va baholar öçiriladi. Davom etasizmi?") && A.clearData()}>Tozalaş</button>}
         </div>
       </div>
 
@@ -88,6 +88,7 @@ export default function Admin() {
         <div className="card kpi"><small>Örtaça yoş</small><b>{avgAge || '—'}</b></div>
         <div className="card kpi"><small>{BRAND} bahosi</small><b>{pr.avg ? <><Icon name="star" size={16} fill="currentColor" className="gold" /> {pr.avg.toFixed(1)}</> : '—'}</b></div>
         <div className="card kpi"><small>Tekşirilmagan vazifa</small><b>{pending}</b></div>
+        <div className="card kpi"><small>Kütilayotgan arizalar</small><b>{pendingApps.length}</b></div>
       </div>
 
       <div className="tabs">
@@ -98,7 +99,7 @@ export default function Admin() {
         <div className="admin-grid">
           <div className="card"><h3>Kurslar böyiça tüşüm</h3>
             <Bars rows={byCourse.map((c) => ({ k: c.title.split(/[:(]/)[0], v: c.rev, label: money(c.rev) }))} /></div>
-          <div className="card"><h3>So'nggi 7 kun</h3>
+          <div className="card"><h3>Sönggi 7 kun</h3>
             <div className="vbars">
               {days.map((x) => (
                 <div key={x.k} className="vcol">
@@ -150,7 +151,7 @@ export default function Admin() {
                 <td>{c.sales}</td><td>{money(c.rev)}</td><td>{c.rating.n ? <><Icon name="star" size={13} fill="currentColor" className="gold" /> {c.rating.avg.toFixed(1)}</> : '—'}</td>
                 <td className="acts">
                   <button className="btn ghost sm" onClick={() => setModal({ type: 'course', item: courses.find((x) => x.id === c.id) })}>Tahrirlaş</button>
-                  <button className="btn ghost sm danger" onClick={() => confirm(`«${c.title}» kursi ö'çirilsinmi?`) && del(A.deleteCourse(c.id))}>Ö'çiriş</button>
+                  <button className="btn ghost sm danger" onClick={() => confirm(`«${c.title}» kursi öçirilsinmi?`) && del(A.deleteCourse(c.id))}>Öçiriş</button>
                 </td>
               </tr>))}</tbody></table></div>
         </div>
@@ -175,7 +176,7 @@ export default function Admin() {
                   <td>{sname(p.createdBy)}</td>
                   <td className="acts">
                     <button className="btn ghost sm" onClick={() => setModal({ type: 'promo', item: p })}>Tahrirlaş</button>
-                    <button className="btn ghost sm danger" onClick={() => confirm(`${p.code} ö'çirilsinmi?`) && A.deletePromo(p.code)}>Ö'çiriş</button>
+                    <button className="btn ghost sm danger" onClick={() => confirm(`${p.code} öçirilsinmi?`) && A.deletePromo(p.code)}>Öçiriş</button>
                   </td>
                 </tr>)
             })}</tbody></table></div>
@@ -184,7 +185,7 @@ export default function Admin() {
 
       {tab === 'sales' && (
         <div className="card">
-          <p className="muted">Tölovlar xavfsizlik uçun faqat körişga mö'ljallangan: qöşiş, tahrirlaş va ö'çiriş yöq.</p>
+          <p className="muted">Tölovlar xavfsizlik uçun faqat körişga möljallangan: qöşiş, tahrirlaş va öçiriş yöq.</p>
           <div className="table-wrap"><table>
             <thead><tr><th>ID</th><th>Sana</th><th>Foydalanuvçi</th><th>Kurs</th><th>Promokod</th><th>Çegirma</th><th>Tölangan</th><th>Muddati</th></tr></thead>
             <tbody>{[...orders].reverse().map((o) => (
@@ -202,12 +203,27 @@ export default function Admin() {
             {isOwner && <button className="btn ghost" onClick={() => { staffReport(d, staffer); A.log('Hodimlar hisobotini yükladi') }}><Icon name="download" size={16} /> Hodimlar hisoboti</button>}
           </div>
           <div className="table-wrap"><table>
-            <thead><tr><th>ID</th><th>F.I.O</th><th>Lavozim</th><th>Login</th><th>Tajriba</th><th>Kurslar</th><th>Qöşilgan</th><th>Kim qöşgan</th>{isOwner && <th></th>}</tr></thead>
+            <thead><tr><th>ID</th><th>F.I.O</th><th>Lavozim</th><th>Holat</th><th>Login</th><th>Tajriba</th><th>Kurslar</th><th>Qöşilgan</th><th>Kim qöşgan</th>{isOwner && <th></th>}</tr></thead>
             <tbody>{staffRows.map((s) => (
-              <tr key={s.id}><td>{s.id}</td><td>{fullName(s)}</td><td>{ROLE_LABEL[s.role]}</td><td>{s.login}</td><td>{s.experience || '—'}</td>
-                <td>{courses.filter((c) => c.teacherId === s.id).length}</td><td>{fmtDate(s.createdAt)}</td><td>{sname(s.createdBy)}</td>
-                {isOwner && <td>{s.role !== 'owner' && <button className="btn ghost sm danger" onClick={() => confirm(`${fullName(s)} ö'çirilsinmi?`) && del(A.deleteStaff(s.id))}>Ö'çiriş</button>}</td>}
+              <tr key={s.id}><td>{s.id}</td><td>{fullName(s)}</td><td>{ROLE_LABEL[s.role]}</td><td><span className={'badge ' + ((s.status || 'active') === 'active' ? 'own' : 'off')}>{{ active: 'FAOL', pending: 'KÜTILMOQDA', rejected: 'RAD ETILGAN' }[s.status || 'active']}</span></td><td>{s.login}</td><td>{s.experience || '—'}</td>
+                <td>{courses.filter((c) => c.teacherId === s.id).length}</td><td>{fmtDate(s.createdAt)}</td><td>{s.createdBy === s.id ? 'Ariza orqali' : sname(s.createdBy)}</td>
+                {isOwner && <td>{s.role !== 'owner' && <button className="btn ghost sm danger" onClick={() => confirm(`${fullName(s)} öçirilsinmi?`) && del(A.deleteStaff(s.id))}>Öçiriş</button>}</td>}
               </tr>))}</tbody></table></div>
+        </div>
+      )}
+
+      {tab === 'apps' && (
+        <div className="card">
+          <p className="muted">Röyxatdan ötgan öqituvçi va admin arizalari. Tasdiqlanmaguça ular tizimga kira olmaydi.{!isOwner && ' Admin arizalarini faqat platforma egasi tasdiqlaydi.'}</p>
+          <div className="table-wrap"><table>
+            <thead><tr><th>ID</th><th>F.I.O</th><th>Lavozim</th><th>Aloqa</th><th>Yoş</th><th>Tajriba</th><th>Ariza sanasi</th><th></th></tr></thead>
+            <tbody>{pendingApps.map((s) => (
+              <tr key={s.id}><td>{s.id}</td><td>{fullName(s)}</td><td>{ROLE_LABEL[s.role]}</td><td>{s.contact || s.login}</td><td>{s.age || '—'}</td><td className="wrap">{s.experience || '—'}</td><td>{fmtDateTime(s.createdAt)}</td>
+                <td className="acts">
+                  <button className="btn accent sm" onClick={() => del(A.reviewApplication(s.id, true))}><Icon name="check" size={14} /> Tasdiqlaş</button>
+                  <button className="btn ghost sm danger" onClick={() => confirm(`${fullName(s)} arizasi rad etilsinmi?`) && del(A.reviewApplication(s.id, false))}><Icon name="x" size={14} /> Rad etiş</button>
+                </td></tr>))}</tbody></table>
+            {!pendingApps.length && <div className="empty">Yangi ariza yöq.</div>}</div>
         </div>
       )}
 
@@ -225,7 +241,7 @@ export default function Admin() {
             <thead><tr><th>Vaqt</th><th>Hodim</th><th>Lavozim</th><th>Amal</th><th>Tafsilot</th></tr></thead>
             <tbody>{logRows.map((l) => (
               <tr key={l.id}><td>{fmtDateTime(l.at)}</td><td>{l.actorName}</td><td>{ROLE_LABEL[l.role]}</td><td><b>{l.action}</b></td><td className="wrap">{l.details || '—'}</td></tr>))}</tbody></table>
-            {!logRows.length && <div className="empty">Jurnal bö'ş</div>}</div>
+            {!logRows.length && <div className="empty">Jurnal böş</div>}</div>
         </div>
       )}
 

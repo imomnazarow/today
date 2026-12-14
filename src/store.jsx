@@ -1,5 +1,7 @@
-import { createContext, useContext, useEffect, useState } from 'react'
-import { SEED_COURSES, SEED_STAFF, SEED_PROMOS, SEED_TASKS, OWNER, YEAR_MS, fullName } from './data.js'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { SEED_COURSES, SEED_STAFF, SEED_PROMOS, SEED_TASKS, OWNER, YEAR_MS, fullName, ROLE_LABEL, dayKey, periodSum } from './data.js'
+import { activeDayKeys, streakInfo } from './achievements.js'
+import { removeFile } from './files.js'
 
 const Ctx = createContext(null)
 export const useApp = () => useContext(Ctx)
@@ -10,7 +12,7 @@ const read = (k, d) => {
 function useStored(key, init) {
   const [v, setV] = useState(() => read(key, init))
   useEffect(() => {
-    try { localStorage.setItem(key, JSON.stringify(v)) } catch { /* xotira to'lgan bölişi mümkin */ }
+    try { localStorage.setItem(key, JSON.stringify(v)) } catch { /* xotira tölgan bölişi mümkin */ }
   }, [key, v])
   return [v, setV]
 }
@@ -33,6 +35,8 @@ export function AppProvider({ children }) {
   const [progress, setProgress] = useStored('tz_progress', {})
   const [logs, setLogs] = useStored('tz_logs', [])
   const [activity, setActivity] = useStored('tz_activity', [])
+  const [usage, setUsage] = useStored('tz_usage', {})
+  const [certs, setCerts] = useStored('tz_certs', [])
   const [session, setSession] = useStored('tz_session2', null)
 
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
@@ -48,42 +52,113 @@ export function AppProvider({ children }) {
   const isTeacher = role === 'teacher'
   const isStaff = !!staffer
 
+  // ---------- Platformada sarflangan vaqt (har 15 soniyada, sahifa oçiq va faol bölsa) ----------
+  const lastTouch = useRef(Date.now())
+  useEffect(() => {
+    const bump = () => { lastTouch.current = Date.now() }
+    const evs = ['pointerdown', 'keydown', 'scroll', 'touchstart', 'mousemove']
+    evs.forEach((e) => window.addEventListener(e, bump, { passive: true }))
+    return () => evs.forEach((e) => window.removeEventListener(e, bump))
+  }, [])
+  const meId = user?.id
+  useEffect(() => {
+    if (!meId) return undefined
+    const t = setInterval(() => {
+      if (document.visibilityState !== 'visible' || Date.now() - lastTouch.current > 5 * 60000) return
+      const k = dayKey()
+      setUsage((u) => ({ ...u, [meId]: { ...(u[meId] || {}), [k]: ((u[meId] || {})[k] || 0) + 15 } }))
+    }, 15000)
+    return () => clearInterval(t)
+  }, [meId, setUsage])
+
+  // Kursning barça darslari körilsa — sertifikat beriladi (eski belgilangan darslar uçun ham)
+  useEffect(() => {
+    if (!user) return
+    const add = []
+    courses.forEach((c) => {
+      const done = progress[`${user.id}:${c.id}`] || []
+      if (c.lessons.length && c.lessons.every((_, i) => done.includes(i)) && !certs.some((x) => x.userId === user.id && x.courseId === c.id)) {
+        const last = activity.filter((a) => a.u === user.id && a.c === c.id).reduce((m, a) => Math.max(m, a.t), 0)
+        add.push({ id: 'CERT-' + Date.now().toString(36).toUpperCase() + add.length, userId: user.id, courseId: c.id, at: last || Date.now() })
+      }
+    })
+    if (add.length) setCerts((cs) => [...cs, ...add.filter((n) => !cs.some((x) => x.userId === n.userId && x.courseId === n.courseId))])
+  }, [user, progress, courses, certs, activity, setCerts])
+
   // ---------- Faoliyat jurnali ----------
   const addLog = (actor, action, details = '') =>
     setLogs((l) => [...l.slice(-1999), { id: uid('L'), at: Date.now(), actorId: actor.id, actorName: fullName(actor), role: actor.role, action, details }])
   const log = (action, details) => { if (staffer) addLog(staffer, action, details) }
 
   // ---------- Auth ----------
+  const nextStaffId = (role) => {
+    const prefix = role === 'admin' ? 'ADM' : 'TCH'
+    const n = Math.max(0, ...staff.filter((s) => s.id.startsWith(prefix)).map((s) => Number(s.id.split('-')[1]))) + 1
+    return `${prefix}-${String(n).padStart(3, '0')}`
+  }
+
+  // role: student | teacher | admin. Öqituvçi va admin arizasi tasdiqlanmaguça kira olmaydi.
   function register(f) {
+    const role = f.role || 'student'
     const firstName = f.firstName.trim(), lastName = f.lastName.trim(), age = Number(f.age)
     const contact = normContact(f.contact)
     const isEmail = /^\S+@\S+\.\S+$/.test(contact)
     const isPhone = /^\+?\d{9,13}$/.test(contact)
     if (!firstName || !lastName) return { ok: false, error: 'Ism va familiyani kiriting' }
-    if (!age || age < 7 || age > 99) return { ok: false, error: "Yoşni to'ğri kiriting (7–99)" }
-    if (!isEmail && !isPhone) return { ok: false, error: "Telefon raqam yoki email noto'ğri" }
+    const minAge = role === 'student' ? 7 : 16
+    if (!age || age < minAge || age > 99) return { ok: false, error: `Yoşni töğri kiriting (${minAge}–99)` }
+    if (!isEmail && !isPhone) return { ok: false, error: "Telefon raqam yoki email notöğri" }
     if (f.password.length < 6) return { ok: false, error: 'Parol kamida 6 ta belgi bölişi kerak' }
-    if (users.some((u) => u.contact === contact)) return { ok: false, error: 'Bu telefon/email allaqaçon röyxatdan ötgan' }
-    const u = { id: 'U-' + pad(users.length + 1), firstName, lastName, age, contact, password: f.password, bio: '', avatar: '', createdAt: Date.now() }
-    setUsers([...users, u])
-    setSession({ kind: 'user', id: u.id })
-    return { ok: true, role: 'student' }
+    if (users.some((u) => u.contact === contact) || staff.some((s) => normContact(s.login) === contact)) return { ok: false, error: 'Bu telefon/email allaqaçon röyxatdan ötgan' }
+    if (role === 'student') {
+      const u = { id: 'U-' + pad(users.length + 1), firstName, lastName, age, contact, password: f.password, bio: '', avatar: '', createdAt: Date.now() }
+      setUsers([...users, u])
+      setSession({ kind: 'user', id: u.id })
+      return { ok: true, role: 'student' }
+    }
+    if (role !== 'teacher' && role !== 'admin') return NO
+    const id = nextStaffId(role)
+    const rec = { id, role, firstName, lastName, age, contact, login: contact, password: f.password, experience: role === 'teacher' ? (f.experience || '').trim() : '',
+      bio: '', avatar: '', status: 'pending', createdAt: Date.now(), createdBy: id }
+    setStaff([...staff, rec])
+    addLog(rec, 'Röyxatdan ötdi (tasdiq kütilmoqda)', ROLE_LABEL[role])
+    return { ok: true, role, pending: true }
   }
 
-  function login(identifier, password) {
-    const idf = identifier.trim().toLowerCase()
-    const s = staff.find((x) => x.login.toLowerCase() === idf && x.password === password)
+  // expect: student | teacher | admin — kirişdagi bölim; hisob turi mos kelmasa xato beriladi
+  function login(identifier, password, expect) {
+    const idf = normContact(identifier)
+    const s = staff.find((x) => normContact(x.login) === idf && x.password === password)
+    const u = !s && users.find((x) => x.contact === idf && x.password === password)
+    if (!s && !u) return { ok: false, error: 'Login yoki parol xato' }
+    const kind = s ? (s.role === 'owner' ? 'admin' : s.role) : 'student'
+    if (expect && expect !== kind) {
+      const where = { student: 'Öquvçi', teacher: 'Öqituvçi', admin: 'Admin' }[kind]
+      return { ok: false, error: `Bu hisob «${where}» hisobi. «${where}» bölimidan kiring.` }
+    }
     if (s) {
+      const st = s.status || 'active'
+      if (st === 'pending') return { ok: false, error: "Arizangiz hali körib çiqilmoqda. Admin yoki egasi tasdiqlagandan keyin kira olasiz." }
+      if (st === 'rejected') return { ok: false, error: 'Arizangiz rad etilgan.' }
       setSession({ kind: 'staff', id: s.id })
       addLog(s, 'Tizimga kirdi')
       return { ok: true, role: s.role }
     }
-    const u = users.find((x) => x.contact === normContact(identifier) && x.password === password)
-    if (!u) return { ok: false, error: 'Login yoki parol xato' }
     setSession({ kind: 'user', id: u.id })
     return { ok: true, role: 'student' }
   }
   function logout() { log('Tizimdan çiqdi'); setSession(null) }
+
+  // Arizani tasdiqlaş / rad etiş. Admin faqat öqituvçi arizalarini, egasi hammasini köradi.
+  function reviewApplication(id, approve) {
+    const a = staff.find((x) => x.id === id)
+    if (!a || (a.status || 'active') !== 'pending') return { ok: false, error: 'Ariza topilmadi' }
+    if (!(isOwner || (isManager && a.role === 'teacher'))) return NO
+    setStaff(staff.map((x) => (x.id === id ? { ...x, status: approve ? 'active' : 'rejected', reviewedBy: staffer.id, reviewedAt: Date.now() } : x)))
+    log(approve ? 'Arizani tasdiqladi' : 'Arizani rad etdi', `${fullName(a)} (${ROLE_LABEL[a.role]})`)
+    return { ok: true }
+  }
+  const pendingApps = isManager ? staff.filter((x) => (x.status || 'active') === 'pending' && (isOwner || x.role === 'teacher')) : []
 
   // ---------- Profil ----------
   function updateProfile(patch) {
@@ -120,6 +195,10 @@ export function AppProvider({ children }) {
       .filter((u) => orders.some((o) => o.userId === u.id && (!courseId || o.courseId === courseId)))
       .map((u) => ({ user: u, score: userScore(u.id, courseId), done: subs.filter((s) => s.userId === u.id && s.score != null && (!courseId || s.courseId === courseId)).length }))
       .sort((a, b) => b.score - a.score || b.done - a.done || a.user.createdAt - b.user.createdAt)
+
+  // ---------- Vaqt va seriya ----------
+  const usageSeconds = (userId, period) => periodSum(usage[userId], period)
+  const streakOf = (userId) => streakInfo(activeDayKeys(userId, usage, activity))
 
   // ---------- Promokod va xarid ----------
   function checkPromo(code, courseId) {
@@ -162,8 +241,11 @@ export function AppProvider({ children }) {
     const key = `${user.id}:${courseId}`
     const cur = progress[key] || []
     const has = cur.includes(idx)
-    setProgress({ ...progress, [key]: has ? cur.filter((i) => i !== idx) : [...cur, idx] })
-    if (!has) setActivity((a) => [...a.slice(-4999), { u: user.id, t: Date.now() }])
+    const next = has ? cur.filter((i) => i !== idx) : [...cur, idx]
+    setProgress({ ...progress, [key]: next })
+    if (has) return
+    const now = Date.now()
+    setActivity((a) => [...a.slice(-4999), { u: user.id, t: now, c: courseId, i: idx }])
   }
 
   // ---------- Baholar ----------
@@ -193,11 +275,12 @@ export function AppProvider({ children }) {
     if (!isManager) return NO
     const c = courseById(id)
     const act = orders.filter((o) => o.courseId === id && o.expiresAt > Date.now()).length
-    if (act) return { ok: false, error: `Bu kursda ${act} ta faol dostup bor, shuning uçun ö'çirib bölmaydi.` }
+    if (act) return { ok: false, error: `Bu kursda ${act} ta faol dostup bor, shuning uçun öçirib bölmaydi.` }
     setCourses(courses.filter((x) => x.id !== id))
+    subs.filter((x) => x.courseId === id).forEach((x) => (x.files || []).forEach((f) => removeFile(f.id)))
     setTasks(tasks.filter((t) => t.courseId !== id))
     setSubs(subs.filter((s) => s.courseId !== id))
-    log("Kursni ö'çirdi", c?.title)
+    log("Kursni öçirdi", c?.title)
     return { ok: true }
   }
 
@@ -212,7 +295,7 @@ export function AppProvider({ children }) {
   function deletePromo(code) {
     if (!isManager) return NO
     setPromos(promos.filter((p) => p.code !== code))
-    log("Promokodni ö'çirdi", code)
+    log("Promokodni öçirdi", code)
     return { ok: true }
   }
 
@@ -225,9 +308,7 @@ export function AppProvider({ children }) {
     if (login.length < 3) return { ok: false, error: 'Login kamida 3 ta belgi' }
     if (f.password.length < 6) return { ok: false, error: 'Parol kamida 6 ta belgi' }
     if (staff.some((s) => s.login.toLowerCase() === login.toLowerCase())) return { ok: false, error: 'Bu login band' }
-    const prefix = f.role === 'admin' ? 'ADM' : 'TCH'
-    const next = Math.max(0, ...staff.filter((s) => s.id.startsWith(prefix)).map((s) => Number(s.id.split('-')[1]))) + 1
-    setStaff([...staff, { id: `${prefix}-${String(next).padStart(3, '0')}`, role: f.role, firstName, lastName, login, password: f.password,
+    setStaff([...staff, { id: nextStaffId(f.role), role: f.role, status: 'active', firstName, lastName, login, password: f.password,
       experience: f.experience?.trim() || '', bio: f.bio?.trim() || '', avatar: '', createdAt: Date.now(), createdBy: staffer.id }])
     log(f.role === 'admin' ? 'Admin qöşdi' : 'Öqituvçi qöşdi', `${firstName} ${lastName}`)
     return { ok: true }
@@ -235,11 +316,11 @@ export function AppProvider({ children }) {
   function deleteStaff(id) {
     if (!isOwner) return NO
     const s = staff.find((x) => x.id === id)
-    if (!s || s.role === 'owner' || s.id === staffer.id) return { ok: false, error: "Bu hodimni ö'çirib bölmaydi" }
+    if (!s || s.role === 'owner' || s.id === staffer.id) return { ok: false, error: "Bu hodimni öçirib bölmaydi" }
     const cs = courses.filter((c) => c.teacherId === id).length
     if (cs) return { ok: false, error: `Bu öqituvçida ${cs} ta kurs bor. Avval kurslarni boşqa öqituvçiga biriktiring.` }
     setStaff(staff.filter((x) => x.id !== id))
-    log("Hodimni ö'çirdi", fullName(s))
+    log("Hodimni öçirdi", fullName(s))
     return { ok: true }
   }
 
@@ -255,18 +336,20 @@ export function AppProvider({ children }) {
   function deleteTask(id) {
     const t = tasks.find((x) => x.id === id)
     if (!t || !canManageCourse(t.courseId)) return NO
+    subs.filter((x) => x.taskId === id).forEach((x) => (x.files || []).forEach((f) => removeFile(f.id)))
     setTasks(tasks.filter((x) => x.id !== id))
     setSubs(subs.filter((s) => s.taskId !== id))
-    log("Vazifani ö'çirdi", t.title)
+    log("Vazifani öçirdi", t.title)
     return { ok: true }
   }
-  function submitTask(taskId, text, link) {
+  function submitTask(taskId, text, link, files = []) {
     const t = tasks.find((x) => x.id === taskId)
     if (!user || !t || !hasAccess(t.courseId)) return { ok: false, error: 'Vazifani yuborişga dostup yöq' }
-    if (!text.trim() && !link.trim()) return { ok: false, error: 'Javob yoki link kiriting' }
-    const old = subs.find((s) => s.taskId === taskId && s.userId === user.id)
+    if (!text.trim() && !link.trim() && !files.length) return { ok: false, error: 'Javob, link yoki fayl kiriting' }
+    const old = subs.find((x) => x.taskId === taskId && x.userId === user.id)
     if (old && old.score != null) return { ok: false, error: 'Tekşirilgan vazifani qayta yuborib bölmaydi' }
-    const s = { id: old?.id || uid('S'), taskId, courseId: t.courseId, userId: user.id, text: text.trim(), link: link.trim(), at: Date.now(), score: null, comment: '', gradedBy: null, gradedAt: null }
+    const s = { id: old?.id || uid('S'), taskId, courseId: t.courseId, userId: user.id, text: text.trim(), link: link.trim(), files, at: Date.now(), score: null, comment: '', gradedBy: null, gradedAt: null }
+    ;(old?.files || []).filter((f) => !files.some((n) => n.id === f.id)).forEach((f) => removeFile(f.id))
     setSubs(old ? subs.map((x) => (x.id === old.id ? s : x)) : [...subs, s])
     return { ok: true }
   }
@@ -306,21 +389,24 @@ export function AppProvider({ children }) {
           score: (i + j) % 4 === 3 ? null : 60 + ((i * 9 + j * 13) % 41), comment: 'Yaxşi işlangan.', gradedBy: 'Demo', gradedAt: date + 3 * 86400000 })
       })
     })
+    const usg = {}
+    us.forEach((u, i) => { usg[u.id] = {}; for (let d = 0; d < 45; d++) { if ((d + i * 3) % (4 + (i % 3)) === 0 && d > 2 + (i % 4)) continue; const dt = new Date(now - d * 86400000); usg[u.id][dayKey(dt)] = 300 + ((d * 97 + i * 211) % 3000) } })
+    setUsage((p) => ({ ...p, ...usg }))
     setUsers([...users, ...us]); setOrders([...orders, ...os]); setSubs([...subs, ...ss]); setReviews([...reviews, ...rs])
     setPReviews([...pReviews, ...us.slice(0, 6).map((u, i) => ({ id: uid('P') + i, userId: u.id, stars: 4 + (i % 2), text: 'Qulay platforma.', at: now - i * 3600000 }))])
     log("Demo ma'lumot qöşdi")
   }
   function clearData() {
     if (!isOwner) return
-    setUsers([]); setOrders([]); setProgress({}); setActivity([]); setSubs([]); setReviews([]); setPReviews([])
+    setUsers([]); setOrders([]); setProgress({}); setActivity([]); setUsage({}); setCerts([]); setSubs([]); setReviews([]); setPReviews([])
     log("Foydalanuvçi ma'lumotlarini tozaladi")
   }
 
   return (
     <Ctx.Provider value={{
-      theme, setTheme, activity, users, staff, courses, promos, tasks, subs, reviews, pReviews, orders, progress, logs,
+      theme, setTheme, activity, usage, certs, users, staff, courses, promos, tasks, subs, reviews, pReviews, orders, progress, logs,
       me, user, staffer, role, isOwner, isManager, isTeacher, isStaff,
-      register, login, logout, updateProfile, changePassword,
+      register, login, logout, reviewApplication, pendingApps, updateProfile, changePassword, usageSeconds, streakOf,
       myOrders, courseById, teacherOf, hasAccess, courseRating, teacherRating, platformRating, courseStudents, userScore, leaderboard,
       checkPromo, buy, toggleDone, rateCourse, ratePlatform,
       saveCourse, deleteCourse, savePromo, deletePromo, addStaff, deleteStaff,

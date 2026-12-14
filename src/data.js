@@ -33,7 +33,7 @@ export const SEED_STAFF = [
   { id: 'ADM-001', role: 'admin', firstName: 'Demo', lastName: 'Admin', login: 'admin', password: 'admin123', experience: '', bio: '', avatar: '', createdAt: NOW, createdBy: 'OWN-001' },
   T(1, 'Anvar', 'Soliyev', '8 yil', "Ayti kompaniyalarida Full-Stack dasturçi böyiça 8 yillik tajriba. 40 dan ortiq loyiha yaratgan, 300+ öquvçiga dasturlaşni örgatgan."),
   T(2, 'Madina', 'Karimova', '6 yil', "Mahalliy va xalqaro mijozlar uçun mobil ilova va veb-interfeyslar dizayn qilgan. Figma va dizayn tizimlari böyiça mentor."),
-  T(3, 'Dilşod', 'Rahimov', '5 yil', "React va Next.js'da yirik loyihalar ustida işlagan frontend dasturçi. Kod ko'rib çiqiş (code review) ni yaxşi körsatadi."),
+  T(3, 'Dilşod', 'Rahimov', '5 yil', "React va Next.js'da yirik loyihalar ustida işlagan frontend dasturçi. Kod körib çiqiş (code review) ni yaxşi körsatadi."),
   T(4, 'Nodira', 'Aliyeva', '7 yil', "Python dasturçi va data-analitik. Universitetda va onlayn kurslarda boşlanğiçlarga dasturlaşni tuşuntiriş böyiça tajribaga ega."),
   T(5, 'Jasur', 'Toşmatov', '9 yil', "Brend, logotip va qadoq dizayni böyiça 9 yillik tajriba. 60+ brend uçun vizual uslub yaratgan."),
   T(6, 'Sevara', 'Yusupova', '5 yil', "SMM va kontent-strateg. Oziq-ovqat va ta'lim brendlarining ijtimoiy tarmoqlarini yurgizgan."),
@@ -55,7 +55,7 @@ export const SEED_COURSES = [
   C({ id: 'uxui', category: 'Dizayn', badge: 'YANGI', teacherId: 'TCH-002', level: 'Boşlanğiç', months: 3, price: 950000,
     title: 'UX/UI Dizayn Asoslari va Figma',
     desc: 'Foydalanuvçi tajribasi va interfeys dizaynini Figma yordamida amaliy örganing.',
-    about: "Kursda foydalanuvçini tuşunişdan boşlab, tayyor interfeys va prototipgaça bölgan to'liq jarayonni örganasiz. Har moduldan keyin portfolio uçun amaliy işlar bajarasiz.",
+    about: "Kursda foydalanuvçini tuşunişdan boşlab, tayyor interfeys va prototipgaça bölgan töliq jarayonni örganasiz. Har moduldan keyin portfolio uçun amaliy işlar bajarasiz.",
     learn: ['UX tadqiqot va user flow tuziş', 'Figma: komponentlar va auto-layout', 'Ranglar, tipografika va grid', 'Prototip yaratiş va ishlab çiqaruvçiga topşiriş'],
     requirements: ['Kompyuter va Figma (bepul)', 'Dizayn tajribasi şart emas'],
     audience: ['Dizayner bölişni xohlovçilar', 'Dasturçi va marketologlar'],
@@ -78,8 +78,8 @@ export const SEED_COURSES = [
     lessons: ['ZqFjXM8k-PY', 'nitlLnbp7ak', 'fTaLQKNuOXU', 'xforSDte5-4', 'xforSDte5-4', 'djtv5NMIBSY', 'djtv5NMIBSY', 'ne2ZoZ7q3UY', '_1eGzQpAtC8', '92UuA1jneuQ', '019Dzhf0rB0', '982dbRh0Efg', 'QH5Q_dyj3dI', 'PQTJT44_5L8', 'Zp8hhWN_qwQ', 'sVsnh6xP_AY', 's2SsA2_64o4', 'ArIW3EAtNF4', 'IJPmoc-RIO4', 'Wpp6tXpMGgM', '1XOYa0BlF54', '_aDyBPYAeyU', 'VqEWbr1erXc', 'vNeZD2LTI94', 'uzNp5XNOZ_I'].map((v, i) => L(`${i + 1}-dars`, '—', v)) }),
   C({ id: 'graphic', category: 'Dizayn', teacherId: 'TCH-005', level: 'Boşlanğiç', months: 3, price: 650000,
     title: 'Grafik Dizayn: Brend va Qadoq',
-    desc: "Logotip, brend uslubi va qadoq dizayni — professional dizayner ko'zi bilan.",
-    about: "Kursda logotip, brend uslubi va qadoq dizayni bir-biriga bog'liq jarayon sifatida örgatiladi. Mijoz bilan işlaş va topşiriqni qabul qildirişga alohida e'tibor beriladi.",
+    desc: "Logotip, brend uslubi va qadoq dizayni — professional dizayner közi bilan.",
+    about: "Kursda logotip, brend uslubi va qadoq dizayni bir-biriga boğliq jarayon sifatida örgatiladi. Mijoz bilan işlaş va topşiriqni qabul qildirişga alohida e'tibor beriladi.",
     learn: ['Kompozitsiya va rang nazariyasi', 'Logotip yaratiş', 'Brend uslubi (brandbook)', 'Qadoq va dieline tayyorlaş'],
     requirements: ['Kompyuter va dizayn dasturi (Illustrator yoki Figma)'],
     audience: ['Grafik dizayner bölişni xohlovçilar', 'Özining brendini yaratayotganlar'],
@@ -94,37 +94,37 @@ export const SEED_COURSES = [
     lessons: [L('SMM nima va kim uçun', '09:40', 'git'), L('Kontent-reja tuziş', '21:15', 'git'), L('Targeting reklamasi', '26:00', 'git'), L('Analitika va hisobot', '17:50', 'git')] }),
   C({ id: 'digital', category: 'Marketing', teacherId: 'TCH-007', level: 'Örta', months: 3, price: 720000,
     title: 'Digital Marketing Strategiyasi',
-    desc: "SEO, reklama va voronka — onlayn biznes uçun to'liq marketing tizimi.",
-    about: "Onlayn biznes uçun to'liq marketing tizimini qurasiz: voronka, SEO, reklama va byudjet. Har modul amaliy topşiriq bilan tugaydi.",
+    desc: "SEO, reklama va voronka — onlayn biznes uçun töliq marketing tizimi.",
+    about: "Onlayn biznes uçun töliq marketing tizimini qurasiz: voronka, SEO, reklama va byudjet. Har modul amaliy topşiriq bilan tugaydi.",
     learn: ['Marketing voronkasini qurış', 'SEO asoslari', 'Google va Meta reklamalari', 'KPI va byudjetni boşqariş'],
     requirements: ['Marketing böyiça boşlanğiç tuşunçalar'],
     audience: ['Marketologlar', 'Onlayn biznes egalari'],
     lessons: [L('Digital marketing xaritasi', '13:30', 'git'), L('SEO asoslari', '28:40', 'git'), L('Reklama kampaniyalari', '31:00', 'git'), L('Byudjet va KPI', '19:20', 'git')] }),
   C({ id: 'startup', category: 'Biznes', teacherId: 'TCH-008', level: 'Örta', months: 2, price: 850000,
-    title: "Startap: G'oyadan Biznesgaça",
+    title: "Startap: Ğoyadan Biznesgaça",
     desc: "Biznes-model, MVP va investor bilan muloqot — startapni boşlaş uçun amaliy kurs.",
-    about: "G'oyani tekşirişdan investorga taqdimot qilişgaça bölgan yöl amaliy ko'rsatiladi. Kurs oxirida özingizning biznes-modelingiz va pitch deck'ingiz tayyor bölişi mümkin.",
-    learn: ["G'oyani bozorda tekşiriş", 'Biznes-model kanvasi', 'MVP va birinçi mijozlar', 'Moliya va pitch tayyorlaş'],
-    requirements: ["Biznes g'oyasi (bölmasa kursda topasiz)"],
+    about: "Ğoyani tekşirişdan investorga taqdimot qilişgaça bölgan yöl amaliy körsatiladi. Kurs oxirida özingizning biznes-modelingiz va pitch deck'ingiz tayyor bölişi mümkin.",
+    learn: ["Ğoyani bozorda tekşiriş", 'Biznes-model kanvasi', 'MVP va birinçi mijozlar', 'Moliya va pitch tayyorlaş'],
+    requirements: ["Biznes ğoyasi (bölmasa kursda topasiz)"],
     audience: ['Startap boşlamoqçi bölganlar', 'Tadbirkorlar'],
-    lessons: [L("G'oyani tekşiriş", '16:10', 'git'), L('Biznes-model kanvasi', '24:30', 'git'), L('MVP va birinçi mijozlar', '22:45', 'git'), L('Pitch deck tayyorlaş', '27:00', 'git')] }),
+    lessons: [L("Ğoyani tekşiriş", '16:10', 'git'), L('Biznes-model kanvasi', '24:30', 'git'), L('MVP va birinçi mijozlar', '22:45', 'git'), L('Pitch deck tayyorlaş', '27:00', 'git')] }),
 ]
 
 // ---------- Vazifalar ----------
 const K = (n, courseId, teacherId, title, desc) => ({ id: 'T-00' + n, courseId, title, desc, maxScore: 100, createdBy: teacherId, createdAt: NOW })
 export const SEED_TASKS = [
-  K(1, 'fullstack', 'TCH-001', "Ro'yxat (todo) ilovasi", "Next.js'da vazifalar ro'yxati ilovasini yasang: qöşiş, o'çiriş va bajarildi deb belgilaş. Kodingiz (GitHub) linkini yuboring."),
+  K(1, 'fullstack', 'TCH-001', "Röyxat (todo) ilovasi", "Next.js'da vazifalar röyxati ilovasini yasang: qöşiş, öçiriş va bajarildi deb belgilaş. Kodingiz (GitHub) linkini yuboring."),
   K(2, 'uxui', 'TCH-002', 'Mobil ilova ekrani', "Ixtiyoriy ilova uçun bosh ekranni Figma'da dizayn qiling. Figma faylingiz linkini yuboring."),
-  K(3, 'react', 'TCH-003', 'Counter va ro\'yxat', "useState bilan hisoblagiç va ro'yxat komponentini yozing. Kodni yuboring."),
+  K(3, 'react', 'TCH-003', 'Counter va röyxat', "useState bilan hisoblagiç va röyxat komponentini yozing. Kodni yuboring."),
   K(4, 'python', 'TCH-004', 'Kalkulyator', "Python'da oddiy konsol kalkulyatori yozing (+, −, ×, ÷). Kodni yuboring."),
   K(5, 'graphic', 'TCH-005', 'Logotip taklifi', "Ixtiyoriy brend uçun logotip yasang va qisqaça tuşuntirma yozing."),
   K(6, 'smm', 'TCH-006', '7 kunlik kontent-reja', "Tanlagan brendingiz uçun 7 kunlik kontent-reja tuzing."),
   K(7, 'digital', 'TCH-007', 'Voronka sxemasi', "Tanlagan mahsulot uçun marketing voronkasini çizib tuşuntiring."),
-  K(8, 'startup', 'TCH-008', 'Biznes-model kanvasi', "G'oyangiz uçun biznes-model kanvasini to'ldiring."),
+  K(8, 'startup', 'TCH-008', 'Biznes-model kanvasi', "Ğoyangiz uçun biznes-model kanvasini töldiring."),
 ]
 
 // ---------- Promokodlar ----------
-// type: 'percent' (foiz) yoki 'fixed' (so'm). maxUses: 0 = cheksiz.
+// type: 'percent' (foiz) yoki 'fixed' (söm). maxUses: 0 = cheksiz.
 export const SEED_PROMOS = [
   ['TEACH10', 10], ['WELCOME20', 20], ['STUDENT30', 30],
 ].map(([code, value]) => ({ code, type: 'percent', value, maxUses: 0, onePerUser: false, expiresAt: null, courseId: '', active: true, createdBy: 'OWN-001', createdAt: NOW }))
@@ -139,4 +139,47 @@ export const ROLE_LABEL = { owner: 'Platforma egasi', admin: 'Admin', teacher: '
 export function ytId(v) {
   const m = String(v).match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/)
   return m ? m[1] : v
+}
+
+// ---------- Vaqt, seriya va ikonka yordamçilari ----------
+export const MIN_ACTIVE_SEC = 60 // kun «faol» hisoblanişi uçun kamida 1 daqiqa
+export const dayKey = (t = Date.now()) => {
+  const d = new Date(t)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+// days: { 'YYYY-MM-DD': soniya }; period: today | week | month | year
+export function periodSum(days = {}, period, now = new Date()) {
+  const y = now.getFullYear(), m = now.getMonth(), d = now.getDate(), dow = (now.getDay() + 6) % 7
+  const start = period === 'today' ? new Date(y, m, d) : period === 'week' ? new Date(y, m, d - dow) : period === 'month' ? new Date(y, m, 1) : new Date(y, 0, 1)
+  const s = dayKey(start), e = dayKey(now)
+  return Object.entries(days).reduce((a, [k, v]) => (k >= s && k <= e ? a + v : a), 0)
+}
+export function fmtDur(sec) {
+  const m = Math.round(sec / 60)
+  if (sec > 0 && m < 1) return '1 daqiqadan kam'
+  if (m < 60) return `${m} daq`
+  const h = Math.floor(m / 60)
+  return m % 60 ? `${h} soat ${m % 60} daq` : `${h} soat`
+}
+export const isActive = (s) => (s.status || 'active') === 'active'
+
+// Kurs nomi va yönalişidan ikonka tanlaş
+export function courseIcon(c) {
+  const t = `${c.title} ${c.category}`.toLowerCase()
+  if (/react/.test(t)) return 'atom'
+  if (/python/.test(t)) return 'terminal'
+  if (/full-stack|web|next|laravel/.test(t)) return 'globe'
+  if (/ux|ui|figma/.test(t)) return 'layout'
+  if (/grafik|logo|brend|qadoq/.test(t)) return 'pen'
+  if (/smm|ijtimoiy/.test(t)) return 'megaphone'
+  if (/digital|marketing/.test(t)) return 'trending'
+  if (/startap|biznes/.test(t)) return 'rocket'
+  return { Dasturlaş: 'code', Dizayn: 'palette', Marketing: 'megaphone', Biznes: 'briefcase' }[c.category] || 'book'
+}
+export const categoryIcon = (cat) => ({ Dasturlaş: 'code', Dizayn: 'palette', Marketing: 'megaphone', Biznes: 'briefcase' }[cat] || 'book')
+
+export const LEVEL_HINT = {
+  Boşlanğiç: "Noldan boşlaganlar uçun — oldindan bilim shart emas",
+  Örta: 'Asoslarni bilganlar uçun — bilimni keyingi bosqiçga ko\'taradi',
+  Yuqori: 'Tajribali mutaxassislar uçun — çuqur va murakkab mavzular',
 }

@@ -2,18 +2,19 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { useApp } from '../store.jsx'
 import { Avatar, Stars } from '../components/ui.jsx'
 import { CourseCard } from './Home.jsx'
+import { Icon } from '../components/Icon.jsx'
 
 export default function Mentor() {
   const { id } = useParams()
   const { staff, courses, teacherRating, courseStudents } = useApp()
-  const t = staff.find((s) => s.id === id && s.role === 'teacher')
+  const t = staff.find((s) => s.id === id && s.role === 'teacher' && (s.status || 'active') === 'active')
   if (!t) return <Navigate to="/" replace />
   const cs = courses.filter((c) => c.teacherId === t.id)
   const r = teacherRating(t.id)
   const students = cs.reduce((s, c) => s + courseStudents(c.id), 0)
   return (
     <main className="container catalog">
-      <Link to="/" className="back">← Katalog</Link>
+      <Link to="/" state={{ scroll: 'kurslar' }} className="back-btn" aria-label="Kurslar" title="Kurslar"><Icon name="chevron-left" size={20} /></Link>
       <div className="card teacher-card big">
         <Avatar p={t} size={110} />
         <div>

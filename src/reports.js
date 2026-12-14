@@ -32,7 +32,7 @@ export function statsReport(d, actor) {
   const revenue = d.orders.reduce((s, o) => s + o.price, 0)
   const rows = [
     ...head(`${BRAND} — statistika hisoboti`, actor),
-    ["Umumiy ko'rsatkichlar"],
+    ["Umumiy körsatkichlar"],
     ['Röyxatdan ötganlar', d.users.length],
     ['Sotuvlar soni', d.orders.length],
     ["Jami tüşüm (UZS)", revenue],
@@ -49,7 +49,7 @@ export function statsReport(d, actor) {
     [],
     ['Promokodlar'],
     ['Kod', 'Turi', 'Qiymat', 'Limit', 'Işlatilgan', 'Holat'],
-    ...d.promos.map((p) => [p.code, p.type === 'percent' ? 'Foiz' : "So'm", p.value, p.maxUses || 'Cheksiz', d.orders.filter((o) => o.promo === p.code).length, p.active ? 'Faol' : 'Nofaol']),
+    ...d.promos.map((p) => [p.code, p.type === 'percent' ? 'Foiz' : "Söm", p.value, p.maxUses || 'Cheksiz', d.orders.filter((o) => o.promo === p.code).length, p.active ? 'Faol' : 'Nofaol']),
     [],
     ['Foydalanuvçilar'],
     ['ID', 'F.I.O', 'Yoş', 'Aloqa', 'Röyxatdan ötgan', 'Kurslar soni', 'Sarflagan (UZS)', 'Jami ball'],

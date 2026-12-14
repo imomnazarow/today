@@ -3,14 +3,14 @@ import { fmtDate, ROLE_LABEL, money } from '../data.js'
 import { useApp } from '../store.jsx'
 import { Avatar } from '../components/ui.jsx'
 import { Icon } from '../components/Icon.jsx'
-import { ACH, statsOf } from '../achievements.js'
+import { buildAchievements, achievementCtx } from '../achievements.js'
 import { userReport } from '../reports.js'
 
 // Ommaviy (cheklangan) profil. Telefon/email va yoş faqat admin va egasiga körinadi.
 export default function UserProfile() {
   const { id } = useParams()
   const A = useApp()
-  const { me, isManager, users, staff, orders, subs, progress, tasks, courses, leaderboard, staffer } = A
+  const { me, isManager, users, staff, orders, subs, progress, tasks, courses, leaderboard, staffer, activity, usage, certs, reviews } = A
   if (!me) return <Navigate to="/kiris" state={{ from: `/u/${id}` }} replace />
   const u = users.find((x) => x.id === id)
   const s = staff.find((x) => x.id === id)
@@ -19,10 +19,11 @@ export default function UserProfile() {
   if (!p) return <Navigate to="/" replace />
 
   const role = u ? 'student' : s.role
-  const st = u ? statsOf(u.id, { orders, subs, progress, tasks }) : null
+  const ctx = u ? achievementCtx(u.id, { orders, subs, progress, tasks, activity, usage, certs, reviews }) : null
+  const st = ctx ? { score: ctx.score, graded: ctx.grad.length, lessons: ctx.lessons } : null
   const rank = u ? leaderboard(null).findIndex((x) => x.user.id === u.id) + 1 : 0
   const cs = u ? [...new Set(orders.filter((o) => o.userId === u.id).map((o) => o.courseId))].map((cid) => courses.find((c) => c.id === cid)).filter(Boolean) : []
-  const earned = st ? ACH.filter((a) => a.test(st)) : []
+  const earned = ctx ? buildAchievements(ctx).filter((a) => a.done) : []
   const mine = me.id === p.id
   const spent = u ? orders.filter((o) => o.userId === u.id).reduce((a, o) => a + o.price, 0) : 0
 
@@ -43,7 +44,8 @@ export default function UserProfile() {
         <>
           <div className="kpis" style={{ marginTop: 20 }}>
             <div className="card kpi"><small>Jami ball</small><b>{st.score}</b></div>
-            <div className="card kpi"><small>Reytingda</small><b>{rank ? `#${rank}` : '—'}</b></div>
+            <Link to="/panel/reyting#men" className="card kpi stat-link"><small>Reytingda</small><b>{rank ? `#${rank}` : '—'}</b></Link>
+            <div className="card kpi"><small>Seriya</small><b><Icon name="flame" size={18} className="gold" /> {ctx.streak.current} kun</b></div>
             <div className="card kpi"><small>Tekşirilgan vazifalar</small><b>{st.graded}</b></div>
             <div className="card kpi"><small>Körilgan darslar</small><b>{st.lessons}</b></div>
           </div>

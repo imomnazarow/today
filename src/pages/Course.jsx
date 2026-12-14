@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
-import { money, fmtDate, ytId } from '../data.js'
+import { money, fmtDate, ytId, categoryIcon, LEVEL_HINT } from '../data.js'
+import { putFile, fmtSize, MAX_FILES, MAX_SIZE } from '../files.js'
+import FileList from '../components/FileList.jsx'
 import { useApp } from '../store.jsx'
 import { Avatar, Stars, StarInput, Modal, PersonLink } from '../components/ui.jsx'
 import { Icon } from '../components/Icon.jsx'
@@ -40,7 +42,7 @@ function Checkout({ c, onClose }) {
   const pay = (e) => {
     e.preventDefault()
     if (card.replace(/\s/g, '').length !== 16) return setErr('Karta raqami 16 ta raqamdan iborat bölişi kerak')
-    if (!validExp(exp)) return setErr("Karta muddati noto'ğri yoki tugagan (format: OO/YY, oy 01–12)")
+    if (!validExp(exp)) return setErr("Karta muddati notöğri yoki tugagan (format: OO/YY, oy 01–12)")
     if (cvc.length !== 3) return setErr('CVC 3 ta raqam bölişi kerak')
     const r = buy(c.id, promo?.promo.code)
     if (!r.ok) return setErr(r.error)
@@ -85,14 +87,39 @@ function Checkout({ c, onClose }) {
   )
 }
 
-function TaskItem({ t, access, courseId }) {
+function TaskItem({ t, access }) {
   const { subs, user, submitTask, isStaff } = useApp()
   const mine = user ? subs.find((s) => s.taskId === t.id && s.userId === user.id) : null
   const [text, setText] = useState(mine?.text || '')
   const [link, setLink] = useState(mine?.link || '')
+  const [kept, setKept] = useState(mine?.files || [])
+  const [added, setAdded] = useState([])
   const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
   const graded = mine && mine.score != null
-  const send = () => { const r = submitTask(t.id, text, link); setMsg(r.ok ? 'Yuborildi ✓' : r.error) }
+
+  const pick = (e) => {
+    const list = [...e.target.files]
+    e.target.value = ''
+    const room = MAX_FILES - kept.length - added.length
+    if (list.length > room) return setMsg(`Köpi bilan ${MAX_FILES} ta fayl biriktirişingiz mümkin`)
+    const big = list.find((f) => f.size > MAX_SIZE)
+    if (big) return setMsg(`«${big.name}» hajmi ${fmtSize(MAX_SIZE)} dan katta`)
+    setMsg(''); setAdded([...added, ...list])
+  }
+  const send = async () => {
+    if (!text.trim() && !link.trim() && !kept.length && !added.length) return setMsg('Javob, link yoki fayl kiriting')
+    setBusy(true)
+    try {
+      const metas = []
+      for (const f of added) metas.push({ id: await putFile(f), name: f.name, size: f.size, type: f.type })
+      const r = submitTask(t.id, text, link, [...kept, ...metas])
+      if (r.ok) { setKept([...kept, ...metas]); setAdded([]) }
+      setMsg(r.ok ? 'Yuborildi ✓' : r.error)
+    } catch { setMsg("Faylni saqlab bölmadi. Brauzer xotirasi tölgan bölişi mümkin.") }
+    setBusy(false)
+  }
+
   return (
     <div className="card task">
       <div className="task-h">
@@ -107,6 +134,7 @@ function TaskItem({ t, access, courseId }) {
           <div className="graded">
             <b className="ok-text">Ball: {mine.score}/{t.maxScore}</b>
             {mine.comment && <p className="muted">Izoh: {mine.comment}</p>}
+            <FileList files={mine.files} />
             <small className="muted">Tekşirgan: {mine.gradedBy}</small>
           </div>
         ) : (
@@ -114,8 +142,16 @@ function TaskItem({ t, access, courseId }) {
             {mine && <div className="note"><Icon name="clock" size={16} /> Tekşirilmoqda. Xohlasangiz javobni özgartirib qayta yuborişingiz mümkin.</div>}
             <label>Javobingiz<textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} /></label>
             <label>Link (GitHub, Figma, Drive…)<input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" /></label>
+            <div className="attach">
+              <label className="btn ghost sm file-btn"><Icon name="paperclip" size={15} /> Fayl biriktiriş<input type="file" multiple hidden onChange={pick} /></label>
+              <small className="muted">köpi bilan {MAX_FILES} ta, har biri {fmtSize(MAX_SIZE)} gaça</small>
+            </div>
+            <ul className="flist">
+              {kept.map((f) => <li key={f.id}><Icon name="file" size={16} /><span>{f.name}</span><small className="muted">{fmtSize(f.size)}</small><button type="button" className="x-btn" aria-label="Öçiriş" onClick={() => setKept(kept.filter((k) => k.id !== f.id))}><Icon name="x" size={14} /></button></li>)}
+              {added.map((f, i) => <li key={i}><Icon name="file" size={16} /><span>{f.name}</span><small className="muted">{fmtSize(f.size)}</small><button type="button" className="x-btn" aria-label="Öçiriş" onClick={() => setAdded(added.filter((_, k) => k !== i))}><Icon name="x" size={14} /></button></li>)}
+            </ul>
             {msg && <div className={msg.includes('✓') ? 'ok-text' : 'error'}>{msg}</div>}
-            <button className="btn solid" onClick={send}>{mine ? 'Qayta yuboriş' : 'Yuboriş'}</button>
+            <button className="btn solid" disabled={busy} onClick={send}>{busy ? 'Yuborilmoqda…' : mine ? 'Qayta yuboriş' : 'Yuboriş'}</button>
           </>
         )
       )}
@@ -183,8 +219,10 @@ export default function Course() {
 
   return (
     <main className="container course-page">
-      <Link to="/" className="back">← Katalog</Link>
-      <span className="tag">{c.category}</span>
+      <div className="c-top">
+        <Link to="/" state={{ scroll: 'kurslar' }} className="back-btn" aria-label="Kurslar" title="Kurslar"><Icon name="chevron-left" size={20} /></Link>
+        <Link to="/" state={{ scroll: 'kurslar', cat: c.category }} className="cat-btn" title={`${c.category} kurslari`}><Icon name={categoryIcon(c.category)} size={16} /> {c.category}</Link>
+      </div>
       <h1 className="c-title">{c.title}</h1>
       <div className="c-meta">{r.n > 0 && <Stars value={r.avg} n={r.n} />}{courseStudents(c.id) > 0 && <span className="muted">{courseStudents(c.id)} ta öquvçi</span>}<span className="muted">{c.level}</span><span className="muted">{c.months} oy</span><span className="muted">{c.lessons.length} ta dars</span></div>
 
@@ -238,6 +276,7 @@ export default function Course() {
                   <div><small>Vazifalar</small><b>{cTasks.length} ta</b></div>
                   <div><small>Dostup</small><b>1 yil</b></div>
                 </div>
+                <p className="muted lvl-hint">Daraja — {LEVEL_HINT[c.level] || c.level}</p>
               </div>
               {t && (
                 <div className="card teacher-card">
@@ -252,7 +291,7 @@ export default function Course() {
               )}
             </>
           )}
-          {tab === 'tasks' && (cTasks.length ? cTasks.map((x) => <TaskItem key={x.id} t={x} access={access} courseId={c.id} />) : <div className="empty">Bu kursda hali vazifa yöq.</div>)}
+          {tab === 'tasks' && (cTasks.length ? cTasks.map((x) => <TaskItem key={x.id} t={x} access={access} />) : <div className="empty">Bu kursda hali vazifa yöq.</div>)}
           {tab === 'reviews' && <Reviews c={c} canReview={!!user && my.length > 0} />}
         </section>
 

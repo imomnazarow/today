@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { Link, NavLink, Navigate, Outlet } from 'react-router-dom'
 import { useApp } from '../store.jsx'
-import { fmtDate, fmtDateTime, ytId } from '../data.js'
+import { fmtDate, fmtDateTime, ytId, fmtDur } from '../data.js'
 import { Avatar, Rank } from '../components/ui.jsx'
 import { Icon } from '../components/Icon.jsx'
-import { ACH, statsOf } from '../achievements.js'
 
 export function PanelLayout() {
   const { user, isStaff } = useApp()
@@ -38,7 +37,7 @@ function Ring({ value, size = 150 }) {
 const WD = ['Yak', 'Duş', 'Seş', 'Çor', 'Pay', 'Jum', 'Şan']
 
 export function Dashboard() {
-  const { user, myOrders, courseById, progress, toggleDone, activity, subs, tasks, leaderboard, userScore } = useApp()
+  const { user, myOrders, courseById, progress, toggleDone, activity, subs, tasks, leaderboard, userScore, usageSeconds, streakOf } = useApp()
   const now = Date.now()
   const uniq = [...new Map(myOrders.filter((o) => o.expiresAt > now).map((o) => courseById(o.courseId)).filter(Boolean).map((c) => [c.id, c])).values()]
   const [cid, setCid] = useState('')
@@ -67,12 +66,18 @@ export function Dashboard() {
   const board = leaderboard(null)
   const rank = board.findIndex((x) => x.user.id === user.id) + 1
   const pick = (id) => { setCid(id); setIdx(null) }
+  const st = streakOf(user.id)
+  const sec = { today: usageSeconds(user.id, 'today'), week: usageSeconds(user.id, 'week'), month: usageSeconds(user.id, 'month'), year: usageSeconds(user.id, 'year') }
 
   return (
     <div>
       <div className="dash-top">
         <div><h2>Salom, {user.firstName}!</h2><p className="muted">Bugun nimani örganamiz?</p></div>
-        <div className="dash-chip"><Avatar p={user} size={40} /><div><b>{userScore(user.id)} ball</b><small className="muted">{rank ? `Reytingda #${rank}` : 'Reytingga kirmagan'}</small></div></div>
+        <div className="dash-chips">
+          <div className="dash-chip"><Avatar p={user} size={40} /><div><b>{userScore(user.id)} ball</b>
+            <Link to="/panel/reyting#men" className="rank-link" title="Reytingdagi örnimni körış">{rank ? `Reytingda #${rank}` : 'Reytingga kirmagan'}</Link></div></div>
+          <Link to="/panel/yutuqlar" className={'dash-chip streak' + (st.current ? ' on' : '')} title="Ketma-ket kunlar"><Icon name="flame" size={24} /><div><b>{st.current} kun</b><small className="muted">Seriya</small></div></Link>
+        </div>
       </div>
 
       <div className="dash-grid">
@@ -109,6 +114,13 @@ export function Dashboard() {
               {perf.length ? perf.map(({ c, v }) => (
                 <div key={c.id} className="perf"><span title={c.title}>{c.title.split(/[:(]/)[0]}</span><div className="bar"><i style={{ width: v + '%' }} /></div><b>{v}%</b></div>
               )) : <p className="muted">Ma'lumot yöq</p>}</div>
+          </div>
+
+          <h3 className="dash-h">Platformada vaqt</h3>
+          <div className="time-row">
+            {[['Bugun', sec.today], ['Bu hafta', sec.week], ['Bu oy', sec.month], ['Bu yil', sec.year]].map(([n, v]) => (
+              <div key={n} className="card tstat"><small className="muted">{n}</small><b>{fmtDur(v)}</b></div>))}
+            <div className="card tstat streak-card"><small className="muted">Seriya</small><b><Icon name="flame" size={18} className="gold" /> {st.current} kun</b><small className="muted">Eng uzun: {st.longest} kun</small></div>
           </div>
 
           <h3 className="dash-h">Kabinet</h3>
@@ -184,24 +196,5 @@ export function MyTasks() {
           <td className="wrap">{s.comment || '—'}</td><td>{fmtDateTime(s.at)}</td></tr>
       })}</tbody></table>
       {!mine.length && <div className="empty">Hali vazifa yuborilmagan. Vazifalar kurs sahifasidagi «Vazifalar» bölimida.</div>}</div></div>
-  )
-}
-
-export function Achievements() {
-  const { user, orders, subs, progress, tasks } = useApp()
-  const s = statsOf(user.id, { orders, subs, progress, tasks })
-  const got = ACH.filter((a) => a.test(s)).length
-  return (
-    <div>
-      <h2>Yutuqlar</h2>
-      <p className="muted">{got} / {ACH.length} ta yutuq qölga kiritildi</p>
-      <div className="ach-grid">
-        {ACH.map((a) => (
-          <div key={a.id} className={'card ach' + (a.test(s) ? ' on' : '')}>
-            <div className="ach-i"><Icon name={a.icon} size={26} /></div><b>{a.title}</b><small className="muted">{a.desc}</small>
-          </div>
-        ))}
-      </div>
-    </div>
   )
 }

@@ -24,7 +24,7 @@ function InstallBtn() {
 }
 
 export default function Navbar() {
-  const { me, user, role, isManager, isStaff, logout, theme, setTheme } = useApp()
+  const { me, user, role, isManager, isStaff, logout, theme, setTheme, pendingApps } = useApp()
   const nav = useNavigate()
   const { pathname } = useLocation()
   const goCourses = (e) => {
@@ -43,7 +43,7 @@ export default function Navbar() {
         <nav className="nav-links">
           <a href="/#kurslar" className="nav-link" onClick={goCourses}>Kurslar</a>
           {me && <NavLink to={user ? '/panel/reyting' : '/reyting'} className="nav-link">Reyting</NavLink>}
-          {isManager && <NavLink to="/admin" className="nav-link">Admin panel</NavLink>}
+          {isManager && <NavLink to="/admin" className="nav-link">Admin panel{pendingApps.length > 0 && <span className="dot-badge">{pendingApps.length}</span>}</NavLink>}
           {isStaff && <NavLink to="/ustoz" className="nav-link">Vazifalar</NavLink>}
         </nav>
         <div className="nav-right">

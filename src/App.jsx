@@ -10,7 +10,8 @@ import Leaderboard from './pages/Leaderboard.jsx'
 import Mentor from './pages/Mentor.jsx'
 import Teacher from './pages/Teacher.jsx'
 import UserProfile from './pages/UserProfile.jsx'
-import { PanelLayout, Dashboard, MyCourses, MyTasks, Achievements } from './pages/PanelPages.jsx'
+import { PanelLayout, Dashboard, MyCourses, MyTasks } from './pages/PanelPages.jsx'
+import AchievementsPage from './pages/AchievementsPage.jsx'
 import { useApp } from './store.jsx'
 import { BRAND } from './data.js'
 import Admin from './pages/Admin.jsx'
@@ -40,7 +41,7 @@ export default function App() {
           <Route index element={<Dashboard />} />
           <Route path="kurslar" element={<MyCourses />} />
           <Route path="vazifalar" element={<MyTasks />} />
-          <Route path="yutuqlar" element={<Achievements />} />
+          <Route path="yutuqlar" element={<AchievementsPage />} />
           <Route path="reyting" element={<Leaderboard />} />
           <Route path="profil" element={<Profile />} />
         </Route>

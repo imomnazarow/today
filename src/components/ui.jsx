@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../store.jsx'
 import { Icon } from './Icon.jsx'
+import { LEVELS, LEVEL_HINT } from '../data.js'
 
 export function Avatar({ p, size = 40 }) {
   const st = { width: size, height: size, fontSize: Math.round(size * 0.36) }
@@ -33,7 +34,7 @@ export function StarInput({ value, onChange }) {
   )
 }
 
-// O'rin belgisi: 1–3 o'rin rangli, qolganlari oddiy
+// Örin belgisi: 1–3 örin rangli, qolganlari oddiy
 export function Rank({ i }) {
   return <span className={'rank r' + (i < 3 ? i + 1 : 0)}>{i + 1}</span>
 }
@@ -57,4 +58,15 @@ export function PersonLink({ p, id, children }) {
   const label = children || `${person.firstName} ${person.lastName}`
   if (!me) return <>{label}</>
   return <Link className="plink" to={person.role === 'teacher' ? `/mentor/${person.id}` : `/u/${person.id}`}>{label}</Link>
+}
+
+// Kurs darajasi: 3 ta çiziq + nomi (Boşlanğiç / Örta / Yuqori)
+export function LevelBars({ level }) {
+  const n = Math.max(1, LEVELS.indexOf(level) + 1)
+  return (
+    <span className="level" title={LEVEL_HINT[level] || level}>
+      <span className="lv-bars">{[1, 2, 3].map((i) => <i key={i} className={i <= n ? 'on' : ''} />)}</span>
+      <b>{level}</b>
+    </span>
+  )
 }
